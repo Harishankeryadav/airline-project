@@ -1,0 +1,35 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: chatbot-service
+  ai:
+    ollama:
+      base-url: ${OLLAMA_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_CHAT_MODEL:llama3.2}
+          temperature: 0.1
+      embedding:
+        options:
+          model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+
+app:
+  faq:
+    location: ${FAQ_LOCATION:classpath:faq.md}
+    similarity-threshold: ${FAQ_SIMILARITY_THRESHOLD:0.5}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
