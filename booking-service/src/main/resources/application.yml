@@ -23,6 +23,8 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    ssl:
+      enabled: true
     connection-timeout: 3000      # fail fast instead of hanging a booking when RabbitMQ is down
   cloud:
     openfeign:
