@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: reminder-service
+    name: booking-service
 
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:reminder_db}?sslMode=VERIFY_IDENTITY&allowPublicKeyRetrieval=true&serverTimezone=UTC
