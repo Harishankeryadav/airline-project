@@ -1,54 +1,73 @@
 server:
-  port: ${SERVER_PORT:8083}
+  port: ${SERVER_PORT:8084}
 
 spring:
   application:
-    name: booking-service
+    name: reminder-service
+
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:booking_db}?sslMode=VERIFY_IDENTITY&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:reminder_db}?sslMode=VERIFY_IDENTITY&allowPublicKeyRetrieval=true&serverTimezone=UTC
     username: ${DB_USERNAME:airline}
     password: ${DB_PASSWORD:airline}
+
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: none      # schema is owned by Flyway
+      ddl-auto: none
     properties:
       hibernate:
         jdbc:
           time_zone: UTC
+
   flyway:
     enabled: true
+
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
-    port: ${RABBITMQ_PORT:5672}
+    port: ${RABBITMQ_PORT:5671}
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:/}
     ssl:
       enabled: true
-    connection-timeout: 3000      # fail fast instead of hanging a booking when RabbitMQ is down
-  cloud:
-    openfeign:
-      client:
-        config:
-          default:
-            connect-timeout: 2000
-            read-timeout: 5000
-            # No retries are configured on purpose: "reserve seats" is not idempotent.
+    connection-timeout: 3000
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 2s
+          multiplier: 2
+          max-interval: 10s
 
-# How to reach flights-service. Empty = look it up in Eureka by name (FLIGHTS-SERVICE).
-# Set e.g. FLIGHTS_URL=http://localhost:8081 to run without the registry.
-clients:
-  flights:
-    url: ${FLIGHTS_URL:}
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
 
 app:
   jwt:
-    # CONTRACT: must be the same secret auth-service signs with. Dev default only - set JWT_SECRET elsewhere.
     secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
     issuer: airline-auth-service
-  recovery:
-    interval-ms: ${RECOVERY_INTERVAL_MS:60000}
-    grace-seconds: 30
+
+  mail:
+    from: ${MAIL_FROM:noreply@airline.local}
+
+  reminder:
+    lead-hours: ${REMINDER_LEAD_HOURS:24}
+    max-attempts: 5
+    retry-backoff-minutes: 5
+
+  dispatch:
+    interval-ms: ${DISPATCH_INTERVAL_MS:10000}
 
 springdoc:
   swagger-ui:
@@ -61,8 +80,10 @@ management:
     web:
       exposure:
         include: health,info
+  health:
+    mail:
+      enabled: false
 
-# Registers as BOOKING-SERVICE. Set EUREKA_ENABLED=false to run this service completely on its own.
 eureka:
   client:
     enabled: ${EUREKA_ENABLED:true}
