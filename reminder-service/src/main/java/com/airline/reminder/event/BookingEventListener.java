@@ -8,9 +8,11 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Consumes booking-service events. The message is acknowledged only after the notifications were saved; if saving
- * throws, the listener retries (see spring.rabbitmq.listener.simple.retry) and then the message is parked in the
- * dead-letter queue. Duplicates are harmless (NotificationService is idempotent).
+ * Consumes booking-service events. The message is acknowledged only after the
+ * notifications were saved; if saving throws, the listener retries (see
+ * spring.rabbitmq.listener.simple.retry) and then the message is parked in the
+ * dead-letter queue. Duplicates are harmless (NotificationService is
+ * idempotent).
  */
 @Component
 @RequiredArgsConstructor
