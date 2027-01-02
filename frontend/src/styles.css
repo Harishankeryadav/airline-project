@@ -260,3 +260,10 @@ input[type="date"], input[type="datetime-local"] { color-scheme: dark; }
   .admin-list-row { align-items: flex-start; flex-direction: column; }
   .admin-row-actions { width: 100%; }
 }
+
+.admin-flight-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.admin-flight-edit label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+.admin-flight-edit > strong, .admin-flight-edit .admin-row-actions { grid-column: 1 / -1; }
+@media (max-width: 620px) {
+  .admin-flight-edit { grid-template-columns: 1fr; }
+}
