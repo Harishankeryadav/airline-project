@@ -1,28 +1,48 @@
 package com.airline.reminder.mail;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
-/** Sends one plain-text email. Throws a (runtime) MailException when the mail server rejects or cannot be reached. */
+import java.util.List;
+import java.util.Map;
+
+/** Sends plain-text emails through Resend's HTTPS API. */
 @Component
 public class EmailSender {
 
-    private final JavaMailSender mailSender;
+    private final RestClient restClient;
+    private final String apiKey;
     private final String from;
 
-    public EmailSender(JavaMailSender mailSender, @Value("${app.mail.from:noreply@airline.local}") String from) {
-        this.mailSender = mailSender;
+    public EmailSender(
+            RestClient.Builder restClientBuilder,
+            @Value("${app.mail.api-key:}") String apiKey,
+            @Value("${app.mail.from:onboarding@resend.dev}") String from) {
+        this.restClient = restClientBuilder.baseUrl("https://api.resend.com").build();
+        this.apiKey = apiKey;
         this.from = from;
     }
 
     public void send(String to, String subject, String body) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(to);
-        message.setSubject(subject);
-        message.setText(body);
-        mailSender.send(message);
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException("RESEND_API_KEY is not configured");
+        }
+
+        Map<String, Object> payload = Map.of(
+                "from", from,
+                "to", List.of(to),
+                "subject", subject,
+                "text", body
+        );
+
+        restClient.post()
+                .uri("/emails")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + apiKey)
+                .body(payload)
+                .retrieve()
+                .toBodilessEntity();
     }
 }
