@@ -80,11 +80,12 @@ export default function AuthPage({ navigate }) {
           </Field>
         )}
         {(mode === "signin" || mode === "signup" || mode === "reset") && (
-          <Field label={mode === "reset" ? "New password" : "Password"}
-                 hint={mode !== "signin" ? "8 to 72 characters." : undefined}>
+          <div className="field">
+            <label className="field-label" htmlFor="auth-password">{mode === "reset" ? "New password" : "Password"}</label>
             <div className="password-input">
-              <input type={showPassword ? "text" : "password"} required minLength={mode === "signin" ? undefined : 8}
-                     maxLength={72} autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              <input id="auth-password" type={showPassword ? "text" : "password"} required
+                     minLength={mode === "signin" ? undefined : 8} maxLength={72}
+                     autoComplete={mode === "signin" ? "current-password" : "new-password"}
                      value={password} onChange={(e) => setPassword(e.target.value)} />
               <button type="button" className="icon-btn password-toggle"
                       aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}
@@ -92,7 +93,8 @@ export default function AuthPage({ navigate }) {
                 {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
               </button>
             </div>
-          </Field>
+            {mode !== "signin" && <span className="field-hint">8 to 72 characters.</span>}
+          </div>
         )}
         {mode === "reset" && (
           <Field label="Confirm new password">
