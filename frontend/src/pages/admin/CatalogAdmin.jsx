@@ -2,7 +2,7 @@ import { useState } from "react";
 import AirportPicker from "../../components/AirportPicker.jsx";
 import { EmptyState, Field, FormPanel } from "../../components/ui.jsx";
 import { flightsApi } from "../../lib/endpoints.js";
-import { localInputToUtcIso } from "../../lib/format.js";
+import { formatDateTime, formatPrice, localInputToUtcIso } from "../../lib/format.js";
 import { useAction } from "../../lib/useAction.js";
 import { useAsync } from "../../lib/useAsync.js";
 
@@ -20,6 +20,7 @@ export default function CatalogAdmin() {
       <AirportList airports={airports.data ?? []} cities={cities.data ?? []} reload={airports.reload} />
       <AirplaneForm onCreated={airplanes.reload} />
       <FlightForm airplanes={airplanes.data ?? []} />
+      <FlightList />
     </div>
   );
 }
@@ -224,6 +225,83 @@ function AirplaneForm({ onCreated }) {
         </Field>
       </div>
     </FormPanel>
+  );
+}
+
+
+function utcIsoToLocalInput(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+}
+
+function FlightList() {
+  const flights = useAsync(() => flightsApi.searchFlights({ sortBy: "departureTime", order: "asc", size: 100 }), []);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState({});
+  const update = useAction(async () => {
+    if (new Date(form.arrivalTime) <= new Date(form.departureTime)) {
+      throw new Error("Arrival must be later than departure.");
+    }
+    const updated = await flightsApi.updateFlight(editingId, {
+      departureTime: localInputToUtcIso(form.departureTime),
+      arrivalTime: localInputToUtcIso(form.arrivalTime),
+      price: Number(form.price),
+      boardingGate: form.boardingGate,
+    });
+    setEditingId(null);
+    flights.reload();
+    return `Updated flight ${updated.flightNumber}.`;
+  });
+
+  return (
+    <section className="panel">
+      <h3 className="panel-title">Manage flights</h3>
+      {flights.loading && !flights.data && <p className="muted">Loading flights...</p>}
+      {flights.error && <p className="note note-bad" role="alert">{flights.error}</p>}
+      {flights.data?.length === 0 && <EmptyState title="No flights added yet" />}
+      {flights.data?.map((flight) => (
+        <div className="admin-list-row" key={flight.id}>
+          {editingId === flight.id ? (
+            <form className="admin-flight-edit" onSubmit={(e) => { e.preventDefault(); update.run(); }}>
+              <strong>{flight.flightNumber}</strong>
+              <label>Departure<input required type="datetime-local" value={form.departureTime} onChange={(e) => setForm((f) => ({ ...f, departureTime: e.target.value }))} /></label>
+              <label>Arrival<input required type="datetime-local" value={form.arrivalTime} onChange={(e) => setForm((f) => ({ ...f, arrivalTime: e.target.value }))} /></label>
+              <label>Fare<input required type="number" min="0.01" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} /></label>
+              <label>Gate<input maxLength={20} value={form.boardingGate} onChange={(e) => setForm((f) => ({ ...f, boardingGate: e.target.value }))} /></label>
+              <div className="admin-row-actions">
+                <button className="btn btn-primary" disabled={update.loading}>Save</button>
+                <button type="button" className="btn" onClick={() => setEditingId(null)}>Cancel</button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <span>
+                <strong>{flight.flightNumber}</strong> · {flight.departureAirport.cityName} to {flight.arrivalAirport.cityName}
+                <small className="admin-row-sub">
+                  {formatDateTime(flight.departureTime)} → {formatDateTime(flight.arrivalTime)} · {formatPrice(flight.price)} · {flight.availableSeats}/{flight.totalSeats} seats available
+                  {flight.boardingGate ? ` · Gate ${flight.boardingGate}` : ""}
+                </small>
+              </span>
+              <div className="admin-row-actions">
+                <button type="button" className="btn" onClick={() => {
+                  setEditingId(flight.id);
+                  setForm({
+                    departureTime: utcIsoToLocalInput(flight.departureTime),
+                    arrivalTime: utcIsoToLocalInput(flight.arrivalTime),
+                    price: String(flight.price),
+                    boardingGate: flight.boardingGate ?? "",
+                  });
+                }}>Edit</button>
+              </div>
+            </>
+          )}
+        </div>
+      ))}
+      {update.error && <p className="note note-bad" role="alert">{update.error}</p>}
+      {update.success && <p className="note note-ok" role="status">{update.success}</p>}
+    </section>
   );
 }
 
