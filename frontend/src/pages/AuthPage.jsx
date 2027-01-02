@@ -14,7 +14,7 @@ export default function AuthPage({ navigate }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [resetToken, setResetToken] = useState(initialResetToken);
+  const [resetToken] = useState(initialResetToken);
   const [message, setMessage] = useState("");
 
   const submit = useAction(async () => {
