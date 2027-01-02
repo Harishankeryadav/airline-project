@@ -64,8 +64,9 @@ function NotificationRow({ notification: n, onChanged }) {
           <button className="btn btn-ghost" disabled={cancel.loading} onClick={() => cancel.run()}>Cancel</button>
         )}
         {n.status === "FAILED" && (
-          <button className="btn btn-ghost" disabled={retry.loading} onClick={() => retry.run()}>Retry</button>
-        )}
+          <button className="btn btn-ghost" disabled={retry.loading} onClick={() => retry.run()}>
+            Resend
+          </button>)}
       </div>
       <ErrorNote message={cancel.error || retry.error} />
     </li>
@@ -89,8 +90,8 @@ function ScheduleForm({ onCreated }) {
   });
   return (
     <FormPanel title="Schedule an email" description="Leave the time empty to send it right away."
-               onSubmit={(e) => { e.preventDefault(); save.run(); }}
-               loading={save.loading} error={save.error} success={save.success} submitLabel="Schedule email">
+      onSubmit={(e) => { e.preventDefault(); save.run(); }}
+      loading={save.loading} error={save.error} success={save.success} submitLabel="Schedule email">
       <div className="form-grid">
         <Field label="Subject"><input required maxLength={200} value={form.subject} onChange={set("subject")} /></Field>
         <Field label="Recipient"><input required type="email" value={form.recipientEmail} onChange={set("recipientEmail")} /></Field>
