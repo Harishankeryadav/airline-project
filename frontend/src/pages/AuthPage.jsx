@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, LogOut } from "lucide-react";
+import { Eye, EyeOff, Loader2, LogOut } from "lucide-react";
 import { ErrorNote, Field } from "../components/ui.jsx";
 import { useAuth } from "../lib/auth.jsx";
 import { sentenceCase } from "../lib/format.js";
@@ -10,6 +10,7 @@ export default function AuthPage({ navigate }) {
   const [mode, setMode] = useState("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const submit = useAction(async () => {
     if (mode === "signup") await signUp(email.trim(), password);
@@ -54,9 +55,15 @@ export default function AuthPage({ navigate }) {
                  placeholder="you@example.com" />
         </Field>
         <Field label="Password" hint={mode === "signup" ? "8 to 72 characters." : undefined}>
-          <input type="password" required minLength={mode === "signup" ? 8 : undefined} maxLength={72}
-                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                 value={password} onChange={(e) => setPassword(e.target.value)} />
+          <div className="password-input">
+            <input type={showPassword ? "text" : "password"} required minLength={mode === "signup" ? 8 : undefined} maxLength={72}
+                   autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                   value={password} onChange={(e) => setPassword(e.target.value)} />
+            <button type="button" className="icon-btn password-toggle" aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>
+              {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+            </button>
+          </div>
         </Field>
         <button className="btn btn-primary wide" disabled={submit.loading}>
           {submit.loading && <Loader2 size={15} className="spin" aria-hidden="true" />}
