@@ -30,6 +30,11 @@ app:
     # Optional: creates (or promotes) this user as ADMIN at startup. Leave empty to skip.
     admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}
     admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  mail:
+    api-key: ${RESEND_API_KEY:}
+    from: ${RESEND_FROM:onboarding@resend.dev}
+  password-reset:
+    base-url: ${APP_BASE_URL:http://localhost:5173}
 
 springdoc:
   swagger-ui:
