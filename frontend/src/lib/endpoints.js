@@ -17,6 +17,8 @@ function query(params) {
 export const authApi = {
   signup: (email, password) => request(`${AUTH}/signup`, { method: "POST", body: { email, password } }),
   signin: (email, password) => request(`${AUTH}/signin`, { method: "POST", body: { email, password } }),
+  forgotPassword: (email) => request(`${AUTH}/forgot-password`, { method: "POST", body: { email } }),
+  resetPassword: (token, newPassword) => request(`${AUTH}/reset-password`, { method: "POST", body: { token, newPassword } }),
   listUsers: () => request(`${AUTH}/users`, { auth: true }),
   grantRole: (userId, role) => request(`${AUTH}/users/${userId}/roles`, { method: "POST", auth: true, body: { role } }),
   revokeRole: (userId, role) => request(`${AUTH}/users/${userId}/roles/${role}`, { method: "DELETE", auth: true }),

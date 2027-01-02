@@ -2,11 +2,14 @@ package com.airline.auth.controller;
 
 import com.airline.auth.dto.ApiResult;
 import com.airline.auth.dto.AuthResponse;
+import com.airline.auth.dto.ForgotPasswordRequest;
+import com.airline.auth.dto.ResetPasswordRequest;
 import com.airline.auth.dto.SigninRequest;
 import com.airline.auth.dto.SignupRequest;
 import com.airline.auth.dto.UserResponse;
 import com.airline.auth.security.AuthenticatedUser;
 import com.airline.auth.service.AuthService;
+import com.airline.auth.service.PasswordResetService;
 import com.airline.auth.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
@@ -30,6 +33,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final UserService userService;
+    private final PasswordResetService passwordResetService;
 
     @PostMapping("/signup")
     @SecurityRequirements // public endpoint - no lock icon in Swagger
@@ -45,6 +49,23 @@ public class AuthController {
             description = "Send the returned token as 'Authorization: Bearer <token>' on every other request.")
     public ResponseEntity<ApiResult<AuthResponse>> signin(@Valid @RequestBody SigninRequest request) {
         return ResponseEntity.ok(ApiResult.ok("Successfully signed in", authService.signin(request)));
+    }
+
+    @PostMapping("/forgot-password")
+    @SecurityRequirements
+    @Operation(summary = "Request a password reset email")
+    public ResponseEntity<ApiResult<Void>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.requestReset(request);
+        return ResponseEntity.ok(ApiResult.ok(
+                "If an account exists for that email, a password reset link has been sent.", null));
+    }
+
+    @PostMapping("/reset-password")
+    @SecurityRequirements
+    @Operation(summary = "Set a new password using a single-use reset token")
+    public ResponseEntity<ApiResult<Void>> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.reset(request);
+        return ResponseEntity.ok(ApiResult.ok("Password has been reset. You can now sign in.", null));
     }
 
     @GetMapping("/isAuthenticated")
