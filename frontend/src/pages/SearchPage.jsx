@@ -7,6 +7,7 @@ import { flightsApi } from "../lib/endpoints.js";
 
 const SORTS = {
   earliest: { sortBy: "departureTime", order: "asc", label: "Earliest departure" },
+  arrival: { sortBy: "arrivalTime", order: "asc", label: "Earliest arrival" },
   cheapest: { sortBy: "price", order: "asc", label: "Lowest fare" },
 };
 
@@ -14,6 +15,7 @@ export default function SearchPage({ navigate }) {
   const [from, setFrom] = useState(null);
   const [to, setTo] = useState(null);
   const [date, setDate] = useState("");
+  const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [passengers, setPassengers] = useState(1);
   const [sort, setSort] = useState("earliest");
@@ -33,7 +35,6 @@ export default function SearchPage({ navigate }) {
     }
   }, []);
 
-  // The board is never empty on arrival: show the next departures until the person narrows it down.
   useEffect(() => {
     runSearch({ sortBy: "departureTime", order: "asc", size: 20 });
   }, [runSearch]);
@@ -43,7 +44,8 @@ export default function SearchPage({ navigate }) {
     return {
       departureAirportId: from?.id,
       arrivalAirportId: to?.id,
-      departureDate: date,        // the backend matches this as a UTC calendar day
+      departureDate: date,
+      minPrice,
       maxPrice,
       seats: passengers > 1 ? passengers : "",
       sortBy,
@@ -58,7 +60,6 @@ export default function SearchPage({ navigate }) {
     runSearch(filters());
   }
 
-  // After a booking, fetch that flight again so its seat count is current.
   async function refreshFlight(flightId) {
     try {
       const fresh = await flightsApi.getFlight(flightId);
@@ -83,7 +84,11 @@ export default function SearchPage({ navigate }) {
             <input type="number" min="1" max="9" value={passengers}
                    onChange={(e) => setPassengers(Math.max(1, Math.min(9, Number(e.target.value) || 1)))} />
           </Field>
-          <Field label="Highest fare">
+          <Field label="Minimum fare">
+            <input type="number" min="0" inputMode="decimal" value={minPrice} placeholder="No minimum"
+                   onChange={(e) => setMinPrice(e.target.value)} />
+          </Field>
+          <Field label="Maximum fare">
             <input type="number" min="0" inputMode="decimal" value={maxPrice} placeholder="No limit"
                    onChange={(e) => setMaxPrice(e.target.value)} />
           </Field>
@@ -106,7 +111,7 @@ export default function SearchPage({ navigate }) {
         {board.flights && board.flights.length === 0 && (
           <EmptyState title={searched ? "No flights match those filters" : "No flights scheduled yet"}>
             {searched
-              ? "Try another date, remove the fare limit, or search for a different city."
+              ? "Try another date, adjust the fare range, or search for a different city."
               : "Flights appear here once an administrator adds them."}
           </EmptyState>
         )}
