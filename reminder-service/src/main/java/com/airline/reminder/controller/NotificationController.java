@@ -56,6 +56,12 @@ public class NotificationController {
         return ResponseEntity.ok(ApiResult.ok("Successfully cancelled the notification", notificationService.cancel(id)));
     }
 
+    @PostMapping("/{id}/send-now")
+    @Operation(summary = "Send a PENDING notification immediately")
+    public ResponseEntity<ApiResult<NotificationResponse>> sendNow(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResult.ok("Notification scheduled for immediate sending", notificationService.sendNow(id)));
+    }
+
     @PostMapping("/{id}/retry")
     @Operation(summary = "Retry a FAILED notification")
     public ResponseEntity<ApiResult<NotificationResponse>> retry(@PathVariable Long id) {
