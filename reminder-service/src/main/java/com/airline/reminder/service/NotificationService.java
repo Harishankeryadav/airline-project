@@ -113,6 +113,18 @@ public class NotificationService {
         return toResponse(find(id));
     }
 
+    /** Makes a queued notification eligible for the next dispatcher cycle immediately. */
+    @Transactional
+    public NotificationResponse sendNow(Long id) {
+        Notification n = find(id);
+        Instant now = clock.instant();
+        if (repository.transition(id, NotificationStatus.PENDING, NotificationStatus.PENDING,
+                n.getAttempts(), now, now) == 0) {
+            throw new ConflictException("Only PENDING notifications can be sent now (this one is " + currentStatus(id) + ")");
+        }
+        return toResponse(find(id));
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private void saveIfNew(Notification notification) {

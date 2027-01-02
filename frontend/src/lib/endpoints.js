@@ -63,4 +63,5 @@ export const reminderApi = {
   create: (body) => request(REMINDER, { method: "POST", auth: true, body }),
   cancel: (id) => request(`${REMINDER}/${id}/cancel`, { method: "POST", auth: true }),
   retry: (id) => request(`${REMINDER}/${id}/retry`, { method: "POST", auth: true }),
+  sendNow: (id) => request(`${REMINDER}/${id}/send-now`, { method: "POST", auth: true }),
 };
