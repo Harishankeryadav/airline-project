@@ -155,7 +155,11 @@ class NotificationServiceTest {
         pending.setNotificationTime(NOW.plus(Duration.ofDays(1)));
         when(repository.findById(8L)).thenReturn(Optional.of(pending));
         when(repository.transition(eq(8L), eq(NotificationStatus.PENDING), eq(NotificationStatus.PENDING),
-                eq(2), eq(NOW), eq(NOW))).thenReturn(1);
+                eq(2), eq(NOW), eq(NOW))).thenAnswer(invocation -> {
+            // Simulate the database update performed by the repository's conditional transition query.
+            pending.setNotificationTime(invocation.getArgument(4));
+            return 1;
+        });
 
         var response = service.sendNow(8L);
 
