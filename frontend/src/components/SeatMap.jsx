@@ -5,7 +5,7 @@ import { useAction } from "../lib/useAction.js";
 import { useAsync } from "../lib/useAsync.js";
 import { ErrorNote, Spinner } from "./ui.jsx";
 
-const MAX_SEATS_PER_BOOKING = 9; // same limit the booking-service enforces
+const MAX_SEATS_PER_BOOKING = 9;
 
 function seatLabel(seat) {
   const extra = seat.extraLegroom ? ", extra legroom" : "";
@@ -22,17 +22,21 @@ function toRows(seats) {
   return [...rows.entries()];
 }
 
-/** Pick seats on the cabin plan and book them. */
+/** Pick exactly the requested number of seats and book them. */
 export default function SeatMap({ flightId, passengers = 1, onBooked }) {
   const map = useAsync(() => flightsApi.getSeatMap(flightId), [flightId]);
   const [selected, setSelected] = useState([]);
 
+  const requiredSeats = Math.max(1, Math.min(MAX_SEATS_PER_BOOKING, Number(passengers) || 1));
+
   const book = useAction(async () => {
+    if (selected.length !== requiredSeats) {
+      throw new Error(`Select exactly ${requiredSeats} seat(s) to continue.`);
+    }
     try {
       const booking = await bookingApi.create({ flightId, seatNumbers: selected.map((s) => s.seatNumber) });
       onBooked(booking);
     } catch (e) {
-      // somebody else may have taken a seat: reload the plan and start the choice again
       setSelected([]);
       map.reload();
       throw e;
@@ -44,7 +48,7 @@ export default function SeatMap({ flightId, passengers = 1, onBooked }) {
       if (current.some((s) => s.seatNumber === seat.seatNumber)) {
         return current.filter((s) => s.seatNumber !== seat.seatNumber);
       }
-      return current.length < MAX_SEATS_PER_BOOKING ? [...current, seat] : current;
+      return current.length < requiredSeats ? [...current, seat] : current;
     });
   }
 
@@ -58,7 +62,7 @@ export default function SeatMap({ flightId, passengers = 1, onBooked }) {
       {map.data && (
         <>
           <p className="sub">
-            Choose {passengers === 1 ? "your seat" : `${passengers} seats`} (up to {MAX_SEATS_PER_BOOKING}).
+            Select exactly {requiredSeats} {requiredSeats === 1 ? "seat" : "seats"}.
             Front rows are business class.
           </p>
           <div className="cabin">
@@ -84,9 +88,10 @@ export default function SeatMap({ flightId, passengers = 1, onBooked }) {
           </div>
           <div className="seatmap-foot">
             <span>
-              {selected.length ? `${selected.map((s) => s.seatNumber).join(", ")}: ${formatPrice(total)}` : "No seats selected"}
+              {selected.length} / {requiredSeats} selected
+              {selected.length ? ` · ${selected.map((s) => s.seatNumber).join(", ")}: ${formatPrice(total)}` : ""}
             </span>
-            <button type="button" className="btn btn-primary" disabled={!selected.length || book.loading}
+            <button type="button" className="btn btn-primary" disabled={selected.length !== requiredSeats || book.loading}
                     onClick={() => book.run()}>
               {book.loading ? "Booking..." : "Book selected seats"}
             </button>

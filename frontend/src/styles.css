@@ -244,3 +244,26 @@ input[type="date"], input[type="datetime-local"] { color-scheme: dark; }
 .chat-q { font-weight: 600; }
 .chat-form { display: flex; gap: 8px; }
 .chat-form input { flex: 1; min-width: 0; }
+
+/* ---------- admin catalog management ---------- */
+.admin-list-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.admin-list-row:last-child { border-bottom: none; }
+.admin-row-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.admin-row-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.admin-inline-form, .admin-edit-grid { display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; }
+.admin-inline-form input { flex: 1; min-width: 150px; }
+.admin-edit-grid input, .admin-edit-grid select { flex: 1 1 150px; min-width: 120px; }
+@media (max-width: 620px) {
+  .admin-list-row { align-items: flex-start; flex-direction: column; }
+  .admin-row-actions { width: 100%; }
+}
+
+.admin-flight-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.admin-flight-edit label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+.admin-flight-edit > strong, .admin-flight-edit .admin-row-actions { grid-column: 1 / -1; }
+@media (max-width: 620px) {
+  .admin-flight-edit { grid-template-columns: 1fr; }
+}
