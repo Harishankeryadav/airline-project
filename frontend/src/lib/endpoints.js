@@ -26,16 +26,24 @@ export const flightsApi = {
   /** Airport name or city name, partial and case-insensitive. */
   searchAirports: (q, limit = 8, signal) => request(`${FLIGHTS}/airports/search${query({ q, limit })}`, { signal }),
   listCities: () => request(`${FLIGHTS}/city`),
-  listAirports: () => request(`${FLIGHTS}/airports`),
+  getCity: (id) => request(`${FLIGHTS}/city/${id}`),
+  listAirports: (cityId) => request(`${FLIGHTS}/airports${query({ cityId })}`),
+  getAirport: (id) => request(`${FLIGHTS}/airports/${id}`),
   listAirplanes: () => request(`${FLIGHTS}/airplanes`),
+  getAirplane: (id) => request(`${FLIGHTS}/airplanes/${id}`),
   searchFlights: (filters) => request(`${FLIGHTS}/flights${query(filters)}`),
   getFlight: (id) => request(`${FLIGHTS}/flights/${id}`),
   getSeatMap: (id) => request(`${FLIGHTS}/flights/${id}/seats`),
 
   createCity: (name) => request(`${FLIGHTS}/city`, { method: "POST", auth: true, body: { name } }),
+  updateCity: (id, name) => request(`${FLIGHTS}/city/${id}`, { method: "PATCH", auth: true, body: { name } }),
+  deleteCity: (id) => request(`${FLIGHTS}/city/${id}`, { method: "DELETE", auth: true }),
   createAirport: (body) => request(`${FLIGHTS}/airports`, { method: "POST", auth: true, body }),
+  updateAirport: (id, body) => request(`${FLIGHTS}/airports/${id}`, { method: "PATCH", auth: true, body }),
+  deleteAirport: (id) => request(`${FLIGHTS}/airports/${id}`, { method: "DELETE", auth: true }),
   createAirplane: (body) => request(`${FLIGHTS}/airplanes`, { method: "POST", auth: true, body }),
   createFlight: (body) => request(`${FLIGHTS}/flights`, { method: "POST", auth: true, body }),
+  updateFlight: (id, body) => request(`${FLIGHTS}/flights/${id}`, { method: "PATCH", auth: true, body }),
 };
 
 export const bookingApi = {
