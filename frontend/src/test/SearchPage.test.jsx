@@ -34,7 +34,7 @@ describe("SearchPage", () => {
 
     await user.type(screen.getByRole("combobox", { name: "From" }), "beng");
     await user.click(await screen.findByRole("option", { name: /Bengaluru/ }));
-    await user.type(screen.getByLabelText("Highest fare"), "6000");
+    await user.type(screen.getByLabelText("Maximum fare"), "6000");
     await user.selectOptions(screen.getByLabelText("Sort by"), "cheapest");
     await user.click(screen.getByRole("button", { name: /Search flights/ }));
 
@@ -70,6 +70,8 @@ describe("SearchPage", () => {
       renderSearch();
       await screen.findByText("AI-101");
 
+      await user.clear(screen.getByLabelText("Passengers"));
+      await user.type(screen.getByLabelText("Passengers"), "2");
       await user.click(screen.getAllByRole("button", { name: "Select seats" })[0]);
       expect(await screen.findByRole("button", { name: /Seat 20C.*taken/ })).toBeDisabled();
       await user.click(screen.getByRole("button", { name: /Seat 20A/ }));
