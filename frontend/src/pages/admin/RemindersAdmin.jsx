@@ -48,6 +48,7 @@ export default function RemindersAdmin() {
 function NotificationRow({ notification: n, onChanged }) {
   const cancel = useAction(async () => { await reminderApi.cancel(n.id); onChanged(); });
   const retry = useAction(async () => { await reminderApi.retry(n.id); onChanged(); });
+  const sendNow = useAction(async () => { await reminderApi.sendNow(n.id); onChanged(); });
   return (
     <li className="booking">
       <div className="booking-main">
@@ -61,14 +62,19 @@ function NotificationRow({ notification: n, onChanged }) {
       <div className="booking-side">
         <StatusBadge status={n.status} />
         {n.status === "PENDING" && (
-          <button className="btn btn-ghost" disabled={cancel.loading} onClick={() => cancel.run()}>Cancel</button>
+          <>
+            <button className="btn btn-ghost" disabled={sendNow.loading} onClick={() => sendNow.run()}>
+              {sendNow.loading ? "Sending…" : "Send Now"}
+            </button>
+            <button className="btn btn-ghost" disabled={cancel.loading || sendNow.loading} onClick={() => cancel.run()}>Cancel</button>
+          </>
         )}
         {n.status === "FAILED" && (
           <button className="btn btn-ghost" disabled={retry.loading} onClick={() => retry.run()}>
             Resend
           </button>)}
       </div>
-      <ErrorNote message={cancel.error || retry.error} />
+      <ErrorNote message={cancel.error || retry.error || sendNow.error} />
     </li>
   );
 }
