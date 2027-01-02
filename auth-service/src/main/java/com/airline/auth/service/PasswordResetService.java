@@ -3,6 +3,7 @@ package com.airline.auth.service;
 import com.airline.auth.dto.ForgotPasswordRequest;
 import com.airline.auth.dto.ResetPasswordRequest;
 import com.airline.auth.entity.User;
+import com.airline.auth.exception.BadRequestException;
 import com.airline.auth.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -63,7 +64,7 @@ public class PasswordResetService {
                         + "WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?",
                 (rs, row) -> new long[]{rs.getLong("id"), rs.getLong("user_id")},
                 hash, java.sql.Timestamp.from(Instant.now()));
-        if (rows.isEmpty()) throw new IllegalArgumentException("This password reset link is invalid or has expired");
+        if (rows.isEmpty()) throw new BadRequestException("This password reset link is invalid or has expired");
         long tokenId = rows.get(0)[0];
         long userId = rows.get(0)[1];
         int consumed = jdbc.update("UPDATE password_reset_tokens SET used_at = ? "
