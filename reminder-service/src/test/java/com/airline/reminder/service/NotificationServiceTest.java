@@ -147,6 +147,37 @@ class NotificationServiceTest {
     }
 
     @Test
+    void sendNowMakesPendingNotificationDueImmediately() {
+        Notification pending = new Notification();
+        pending.setId(8L);
+        pending.setStatus(NotificationStatus.PENDING);
+        pending.setAttempts(2);
+        pending.setNotificationTime(NOW.plus(Duration.ofDays(1)));
+        when(repository.findById(8L)).thenReturn(Optional.of(pending));
+        when(repository.transition(eq(8L), eq(NotificationStatus.PENDING), eq(NotificationStatus.PENDING),
+                eq(2), eq(NOW), eq(NOW))).thenReturn(1);
+
+        var response = service.sendNow(8L);
+
+        assertEquals(NotificationStatus.PENDING, response.status());
+        assertEquals(NOW, response.notificationTime());
+        verify(repository).transition(8L, NotificationStatus.PENDING, NotificationStatus.PENDING, 2, NOW, NOW);
+    }
+
+    @Test
+    void sendNowRejectsNotificationsThatAreNotPending() {
+        Notification sending = new Notification();
+        sending.setId(9L);
+        sending.setStatus(NotificationStatus.SENDING);
+        sending.setNotificationTime(NOW);
+        when(repository.findById(9L)).thenReturn(Optional.of(sending));
+        when(repository.transition(eq(9L), eq(NotificationStatus.PENDING), eq(NotificationStatus.PENDING),
+                eq(0), eq(NOW), eq(NOW))).thenReturn(0);
+
+        assertThrows(ConflictException.class, () -> service.sendNow(9L));
+    }
+
+    @Test
     void onlyPendingNotificationsCanBeCancelled() {
         Notification sent = new Notification();
         sent.setId(5L);
